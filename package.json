@@ -2,7 +2,7 @@
   "name": "braintrust",
   "displayName": "Braintrust",
   "description": "Connect Cursor to Braintrust for AI-powered access to your projects, experiments, and logs",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "publisher": "braintrustdata",
   "license": "MIT",
   "repository": {
@@ -49,9 +49,6 @@
   "overrides": {
     "@azure/msal-node": {
       "uuid": "^11.1.1"
-    },
-    "minimatch@3": {
-      "brace-expansion": "^1.1.21"
     },
     "@vscode/vsce": {
       "glob": "^14.0.4"

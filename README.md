@@ -20,7 +20,7 @@ the Braintrust VS Code extension for Cursor.
 Use `/add-plugin` in Cursor and search for **Braintrust**, or install from the
 [Cursor Marketplace](https://cursor.com/marketplace). The plugin registers the
 Braintrust MCP server and tracing hooks. For tracing, install and authenticate
-the `bt` CLI, then run `bt trace enable cursor --project my-coding-agent`.
+the `bt` CLI, then run `bt trace install cursor --project my-coding-agent`.
 
 The Braintrust MCP server uses `https://api.braintrust.dev/mcp`. Configure its
 `BRAINTRUST_API_KEY` variable in Cursor's plugin settings. MCP access and tracing
@@ -36,7 +36,7 @@ server named `braintrust`; use one MCP installation to avoid duplicates.
 
 The plugin works with Cursor CLI and desktop.
 Its hooks invoke `bt trace hook`, so the Braintrust CLI must be on
-Cursor's `PATH` when hooks run. `bt trace enable cursor` also installs capture
+Cursor's `PATH` when hooks run. `bt trace install cursor` also installs capture
 hooks in `~/.cursor/hooks.json`. These user hooks work with third-party imports
 disabled and when a marketplace installation takes precedence over the local
 plugin. Plugin hooks skip capture for events covered by these user hooks.
@@ -49,13 +49,13 @@ Authenticate and enable tracing:
 
 ```bash
 bt login
-bt trace enable cursor --project my-coding-agent
+bt trace install cursor --project my-coding-agent
 ```
 
 Setup uses Git to install or refresh the local `braintrust` plugin from the latest
 published [distribution](https://github.com/braintrustdata/braintrust-cursor-extension),
 configures the hooks needed to trace Cursor sessions, and saves the selected route in
-`~/.cursor/braintrust.json`. If Git is not installed or not on `PATH`, setup and
+`~/.cursor/braintrust.json`. If Git is not installed or not on `PATH`, install and
 `bt trace update cursor` install the plugin bundled with your `bt` build and print
 a warning that it may be older. Install Git and run `bt trace update cursor` to
 get the latest published version. Other download failures preserve the previous
@@ -78,12 +78,39 @@ secrets. The plugin does not redact content locally. Configure Braintrust's
 content-redaction controls before enabling tracing, and don't trace content
 that must not be sent to Braintrust.
 
+## Usage and cost reporting
+
+Cursor reports aggregate token usage for each turn. The turn span holds that
+usage once. When the turn closes, the span includes `metadata.model` if its
+observed model activity identifies a single model. Turns with mixed or unknown
+models retain their token totals with `metadata.token_usage_model_status` set
+to `mixed` or `unknown`. Braintrust can estimate cost when its pricing
+recognizes the model.
+
+To report Cursor token usage and estimated cost by model, query the turn spans
+using `metadata.token_usage_scope`:
+
+```sql
+SELECT metadata.model AS model,
+       sum(metrics.prompt_tokens) AS prompt_tokens,
+       sum(metrics.completion_tokens) AS completion_tokens,
+       sum(metrics.tokens) AS tokens,
+       sum(estimated_cost()) AS estimated_cost
+FROM project_logs('my-coding-agent')
+WHERE created > now() - interval 7 day
+  AND metadata.token_usage_scope = 'turn'
+GROUP BY metadata.model
+```
+
+The null model group includes mixed-model turns and turns with unknown model
+attribution.
+
 ## Additional root metadata
 
 Add a JSON object to the root span of every Cursor session:
 
 ```bash
-bt trace enable cursor --project my-coding-agent \
+bt trace install cursor --project my-coding-agent \
   --additional-metadata '{"team":"platform","environment":"dev"}'
 ```
 
@@ -94,7 +121,7 @@ Standard session metadata takes precedence if keys conflict.
 Use repeatable `--tag` options for filterable tags on root spans:
 
 ```bash
-bt trace enable cursor --tag ci --tag release-validation
+bt trace install cursor --tag ci --tag release-validation
 bt trace run cursor --tag ci
 bt trace import cursor SESSION_ID --tag historical-import
 ```
@@ -124,3 +151,5 @@ bt trace status
 bt trace update cursor
 bt trace disable cursor
 ```
+
+For repository-scoped tracing, see the [daemon configuration guide](https://github.com/braintrustdata/braintrust-coding-agent-plugins/blob/main/bt-daemon/README.md#project-scoped-tracing).
