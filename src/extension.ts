@@ -43,7 +43,7 @@ export function activate(_context: vscode.ExtensionContext): void {
   const apiKey = getApiKey();
   if (!apiKey) {
     vscode.window.showWarningMessage(
-      `Braintrust MCP: ${ENV_VAR_NAME} is not set. Set it in your environment and restart Cursor.`
+      `Braintrust MCP: ${ENV_VAR_NAME} is not set. Set it in your environment and restart the app.`
     );
     return;
   }

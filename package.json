@@ -1,8 +1,8 @@
 {
   "name": "braintrust",
   "displayName": "Braintrust",
-  "description": "Connect Cursor to Braintrust for AI-powered access to your projects, experiments, and logs",
-  "version": "0.5.3",
+  "description": "Connect Grok Build desktop or Cursor to Braintrust for AI-powered access to your projects, experiments, and logs",
+  "version": "0.6.0",
   "publisher": "braintrustdata",
   "license": "MIT",
   "repository": {
@@ -21,7 +21,8 @@
     "braintrust",
     "mcp",
     "ai",
-    "cursor"
+    "cursor",
+    "grok build"
   ],
   "activationEvents": [
     "onStartupFinished"
