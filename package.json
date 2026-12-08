@@ -1,8 +1,8 @@
 {
   "name": "braintrust",
   "displayName": "Braintrust",
-  "description": "Connect Grok Build desktop or Cursor to Braintrust for AI-powered access to your projects, experiments, and logs",
-  "version": "0.6.0",
+  "description": "Connect Grok Build desktop to Braintrust for AI-powered access to your projects, experiments, and logs",
+  "version": "0.7.0",
   "publisher": "braintrustdata",
   "license": "MIT",
   "repository": {
@@ -52,7 +52,8 @@
       "uuid": "^11.1.1"
     },
     "@vscode/vsce": {
-      "glob": "^14.0.4"
+      "glob": "^14.0.4",
+      "minimatch": "^11.0.10"
     }
   }
 }

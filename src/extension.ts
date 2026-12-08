@@ -4,6 +4,29 @@ const SERVER_NAME = "braintrust";
 const DEFAULT_API_URL = "https://api.braintrust.dev";
 const ENV_VAR_NAME = "BRAINTRUST_API_KEY";
 const API_URL_ENV_VAR_NAME = "BRAINTRUST_API_URL";
+const CURSOR_MIGRATION_NOTICE = "cursorMcpMigrationNotice";
+const CURSOR_SETUP_URL =
+  "https://github.com/braintrustdata/braintrust-cursor-extension#connect-to-mcp-in-cursor";
+
+function isLegacyCursor(): boolean {
+  return /^Cursor\b/i.test(vscode.env.appName);
+}
+
+async function showCursorMigrationNotice(context: vscode.ExtensionContext): Promise<void> {
+  if (context.globalState.get(CURSOR_MIGRATION_NOTICE)) {
+    return;
+  }
+  await context.globalState.update(CURSOR_MIGRATION_NOTICE, true);
+
+  const openGuide = "Open setup guide";
+  const choice = await vscode.window.showInformationMessage(
+    "Braintrust MCP in Cursor has moved. Use the Braintrust Marketplace plugin or configure MCP in Cursor settings.",
+    openGuide,
+  );
+  if (choice === openGuide) {
+    await vscode.env.openExternal(vscode.Uri.parse(CURSOR_SETUP_URL));
+  }
+}
 
 /**
  * Returns the Cursor MCP API if available, otherwise null.
@@ -34,7 +57,13 @@ function getServerUrl(): string {
   return `${apiUrl.replace(/\/+$/, "")}/mcp`;
 }
 
-export function activate(_context: vscode.ExtensionContext): void {
+export async function activate(context: vscode.ExtensionContext): Promise<void> {
+  if (isLegacyCursor()) {
+    // Cursor can drop Authorization headers from extension-registered servers.
+    await showCursorMigrationNotice(context);
+    return;
+  }
+
   const mcpApi = getCursorMcpApi();
   if (!mcpApi) {
     return;
@@ -69,6 +98,10 @@ export function activate(_context: vscode.ExtensionContext): void {
 }
 
 export function deactivate(): void {
+  if (isLegacyCursor()) {
+    return;
+  }
+
   const mcpApi = getCursorMcpApi();
   if (mcpApi?.unregisterServer) {
     try {

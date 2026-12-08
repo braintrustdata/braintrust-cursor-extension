@@ -6,7 +6,7 @@
 
 Connect Grok Build desktop or Cursor to [Braintrust](https://braintrust.dev) through MCP and trace
 agent sessions with the `braintrust` plugin. The same repository also contains
-the Braintrust VS Code extension for both desktop apps.
+the Braintrust VS Code extension for Grok Build desktop.
 
 ## Prerequisites
 
@@ -26,10 +26,37 @@ The Braintrust MCP server uses `https://api.braintrust.dev/mcp`. Configure its
 `BRAINTRUST_API_KEY` variable in Cursor's plugin settings. MCP access and tracing
 use separate authentication: `bt login` authenticates the tracing CLI.
 
-The VS Code extension reads `BRAINTRUST_API_KEY` from the app's environment
-and registers the same MCP server through the `vscode.cursor` extension API. If
-both the extension and plugin are installed, each attempts to register a
-server named `braintrust`; use one MCP installation to avoid duplicates.
+The VS Code extension for Grok Build desktop reads `BRAINTRUST_API_KEY` from the app's
+environment. Use either the extension or the plugin for MCP to avoid registering
+Braintrust twice.
+
+## Connect to MCP in Cursor
+
+If you previously installed the Braintrust extension in Cursor's Extensions panel,
+use the **Braintrust Marketplace plugin** and set `BRAINTRUST_API_KEY` in its plugin
+settings. Cursor can drop the API key from connections registered by the extension.
+You can disable the extension in Cursor after switching.
+
+For a custom endpoint or a manually configured connection, add a Braintrust server in
+Cursor's MCP settings. For API-key authentication, use this entry in `mcp.json` and
+make sure `BRAINTRUST_API_KEY` is available in Cursor's environment. Replace the URL
+if you use a different Braintrust deployment.
+
+```json
+{
+  "mcpServers": {
+    "braintrust": {
+      "url": "https://api.braintrust.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:BRAINTRUST_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+Use one MCP installation. Confirm that the Braintrust server appears in Cursor's
+MCP settings, then ask Cursor to list your Braintrust projects.
 
 ## Supported surfaces
 
@@ -61,7 +88,7 @@ a warning that it may be older. Install Git and run `bt trace update grok-build-
 get the latest published version. Other download failures preserve the previous
 installation.
 Reload the desktop window after setup. Tracing uses the user hooks even when
-local plugin imports are unavailable. MCP access still requires an active plugin.
+local plugin imports are unavailable. Configure MCP separately using one of the setup options above.
 
 Use `--profile` or `--org` to select a different Braintrust account or
 organization. To use MCP, configure `BRAINTRUST_API_KEY` in Cursor's plugin settings.
